@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}openGRC{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+</head>
+{# hx-headers: every HTMX request carries the CSRF token, so POST/PATCH/DELETE work later. #}
+<body class="bg-light" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">openGRC</a>
+      {% if user.is_authenticated %}
+        <div class="d-flex align-items-center gap-3 text-white">
+          <span>
+            {{ user.organization|default:"No organization" }}
+            <span class="badge text-bg-secondary">{{ user.get_role_display }}</span>
+          </span>
+          <span class="text-white-50">{{ user.get_full_name|default:user.username }}</span>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}"></script>
+</body>
+</html>
